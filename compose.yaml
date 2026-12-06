@@ -1,0 +1,29 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  backend:
+    build: ./backend
+    environment:
+      ConnectionStrings__Comerit: "Host=db;Database=comerit;Username=comerit;Password=local-dev-password;Timeout=3;Command Timeout=3"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: comerit
+      POSTGRES_USER: comerit
+      POSTGRES_PASSWORD: local-dev-password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "comerit", "-d", "comerit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
