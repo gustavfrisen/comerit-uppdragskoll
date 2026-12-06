@@ -12,6 +12,6 @@ Målet är att kunna klona repot, köra `docker compose up` och öppna en React-
 
 - [x] **5. Visa status i React.** Lägg till en enkel React-startsida som tjänst i Compose. Låt sidan hämta status från API:t. Klart när webbläsaren visar ”Databasen är ansluten” efter ett lyckat anrop och ett felmeddelande om anropet misslyckas.
 
-- [ ] **6. Prova en ren start.** Skriv startkommandot och webbadressen i README. När filerna finns i Git, stoppa den första miljön med `docker compose down` och prova från en ny klon. Klart när `docker compose up` räcker för att startsidan ska visa att databasen är ansluten.
+- [x] **6. Prova en ren start.** Skriv startkommandot och webbadressen i README. När filerna finns i Git, stoppa den första miljön med `docker compose down` och prova från en ny klon. Klart när `docker compose up` räcker för att startsidan ska visa att databasen är ansluten.
 
 **Faktisk tid för steg 1:** fyll i efter slutkontrollen.
