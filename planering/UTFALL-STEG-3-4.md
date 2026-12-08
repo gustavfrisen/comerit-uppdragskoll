@@ -17,3 +17,7 @@ Alla fem rader hörde till Webbutveckling. De saknade kursinformation. För test
 Flytten verifierades först i en databaskopia och sedan i projektets databas. Före och efter fanns samma fem id:n, konsulter, veckor och timmar. Frontend fick 25 timmar och Backend 8,5 timmar, totalt 33,5. Varje exempelkurs fick 20 timmar och 20 000 kr av Webbutvecklings ursprungliga 40 timmar och 40 000 kr. Frontend överskrider därmed ramen med 5 timmar.
 
 De prioriterade delarna var att bevara historiken, kunna registrera nya timmar och kunna följa samma timmar till fakturaunderlaget. [README](../README.md) beskriver beräkningsregler, tester och begränsningar.
+
+## Slutkontroll
+
+En ny lokal Git-klon startade med Docker Compose och en tom databasvolym. De automatiska SQL-testerna gick igenom. I Edge registrerades tid för samma konsult på två kurser samma vecka. Båda rapporterna gick att läsa tillbaka efter omladdning. Med testpriserna 1 000 respektive 800 kr visade novemberunderlaget 8 timmar och 7 600 kr. Ytterligare 10 timmar på den första kursen i december utlöste varningen vid 16 av 20 timmar. En månad utan rapporter gav ett tomt underlag.
