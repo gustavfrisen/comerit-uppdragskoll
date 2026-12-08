@@ -19,6 +19,8 @@ services:
       POSTGRES_PASSWORD: local-dev-password
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      # Postgres kör SQL-filerna i namnordning när datavolymen är ny.
+      - ./db:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "comerit", "-d", "comerit"]
       interval: 5s

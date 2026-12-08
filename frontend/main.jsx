@@ -1,49 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
+import AssignmentList from "./AssignmentList.jsx";
+import DatabaseStatus from "./DatabaseStatus.jsx";
+import Invoice from "./Invoice.jsx";
 import "./style.css";
 
-const messages = {
-  loading: "Kontrollerar anslutningen…",
-  connected: "Databasen är ansluten",
-  unavailable: "Databasen är inte tillgänglig",
-  error: "Kunde inte hämta databasstatus"
-};
-
-function DatabaseStatus() {
-  const [status, setStatus] = useState("loading");
-
-  async function checkStatus() {
-    setStatus("loading");
-    try {
-      const response = await fetch("/api/status", { cache: "no-store" });
-      const data = await response.json();
-      if (response.ok && data.database === "connected") {
-        setStatus("connected");
-      } else if (response.status === 503 && data.database === "unavailable") {
-        setStatus("unavailable");
-      } else {
-        setStatus("error");
-      }
-    } catch {
-      setStatus("error");
-    }
-  }
-
-  useEffect(() => { checkStatus(); }, []);
-
+function App() {
+  const [revision, setRevision] = useState(0);
   return (
     <>
-      <header>Comerit <strong>Uppdragskoll</strong></header>
+      <header>
+        Comerit <strong>Uppdragskoll</strong>
+      </header>
       <main>
-        <h1>Databasstatus</h1>
-        <section>
-          <h2>PostgreSQL</h2>
-          <p role="status" data-state={status}>{messages[status]}</p>
-          <button onClick={checkStatus} disabled={status === "loading"}>Kontrollera igen</button>
-        </section>
+        <h1>Uppdrag</h1>
+        <AssignmentList onSaved={() => setRevision((value) => value + 1)} />
+        <Invoice revision={revision} />
+        <DatabaseStatus />
       </main>
     </>
   );
 }
 
-createRoot(document.getElementById("root")).render(<DatabaseStatus />);
+createRoot(document.getElementById("root")).render(<App />);

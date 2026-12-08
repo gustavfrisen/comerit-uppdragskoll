@@ -2,7 +2,9 @@
   "name": "comerit-frontend",
   "private": true,
   "type": "module",
-  "scripts": { "start": "vite --host 0.0.0.0 --port 3000 --strictPort" },
+  "scripts": {
+    "start": "vite --host 0.0.0.0 --port 3000 --strictPort"
+  },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

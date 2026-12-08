@@ -1,6 +1,6 @@
 # Steg 1 – Körmiljö
 
-Målet är att kunna klona repot, köra `docker compose up` och öppna en React-sida som visar att backend har kontakt med Postgres. Uppskattningen i [ursprungsplanen](PLANERING.md) är 3 timmar.
+Målet är att kunna klona repot, köra `docker compose up` och öppna en React-sida som visar att backend har kontakt med Postgres.
 
 - [x] **1. Kontrollera Docker.** Starta Docker och kör `docker info` och `docker compose version` i terminalen. Klart när det första kommandot visar information om Docker-servern och det andra visar en Compose-version.
 
