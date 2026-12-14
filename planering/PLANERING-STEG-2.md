@@ -18,4 +18,4 @@ Målet är att kunna öppna ett uppdrag, se avtalade timmar och kronor och regis
 
 - [x] **6. Tidrapportera från webbläsaren.** Öppna ett uppdrag, välj konsult och vecka, fyll i timmar och spara. Klart när jag kan registrera 6,5 timmar för en konsult och 2 timmar för en annan på samma uppdrag och vecka och se båda rapporterna efter omladdning.
 
-**Faktisk tid för steg 2:** fyll i efter slutkontrollen.
+**Faktisk tid för steg 2:** inte registrerad.

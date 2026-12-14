@@ -1,6 +1,17 @@
 # Utfall efter kurskravet
 
-[Ursprungsplanen](PLANERING.md) uppskattade steg 3 till en dag och steg 4 till två dagar. [Omplaneringen](OMPLANERING-2026-12-08.md) lade kursmodell och flytt av rapporter före uppföljningen. Kursens saldo och varning ersatte saldot per uppdrag. Månadsunderlaget fick kursrader som tillsammans bildar uppdragssumman. Faktisk arbetstid har inte registrerats.
+[Planeringsöversikt](README.md) · [Ursprungsplan](PLANERING.md) · [Omplanering](OMPLANERING-2026-12-08.md)
+
+## Plan jämfört med genomförande
+
+| Steg | Ursprungligt mål | Utfall och merarbete |
+|---|---|---|
+| 1 · 3 timmar | Start med Compose och kontroll av databasanslutningen | Körmiljön kunde återanvändas när kravet ändrades. |
+| 2 · 2 dagar | Rapportera tid på uppdrag per konsult och vecka | Den första versionen var klar vid kravändringen. Formulär, API och databas behövde därefter koppla rapporter till kurs. |
+| 3 · 1 dag | Beräkna saldo och varna vid 80 procent | De gamla rapporterna saknade kurs. Fördelningen behövde motiveras, provas och stämmas av innan varje kurs kunde få rätt saldo. Gränsen behölls per kurs. |
+| 4 · 2 dagar | Visa månadssumma per uppdrag och slutkontrollera | Kursrader med egna timpriser tillkom. Kontrollerna behövde visa att samma konsult kunde arbeta på två kurser samma vecka utan dubbelräkning. |
+
+De fyra flödena finns i lösningen. Den ursprungliga uppskattningen var 5 dagar och 3 timmar. Faktisk tid per steg och för merarbetet registrerades inte. Det går därför att jämföra arbetsinnehållet men inte att ange en uppmätt tidsavvikelse.
 
 ## Fördelning av äldre exempelrapporter
 
@@ -21,3 +32,11 @@ De prioriterade delarna var att bevara historiken, kunna registrera nya timmar o
 ## Slutkontroll
 
 En ny lokal Git-klon startade med Docker Compose och en tom databasvolym. De automatiska SQL-testerna gick igenom. I Edge registrerades tid för samma konsult på två kurser samma vecka. Båda rapporterna gick att läsa tillbaka efter omladdning. Med testpriserna 1 000 respektive 800 kr visade novemberunderlaget 8 timmar och 7 600 kr. Ytterligare 10 timmar på den första kursen i december utlöste varningen vid 16 av 20 timmar. En månad utan rapporter gav ett tomt underlag.
+
+## Senare förbättringar och kontroll
+
+Uppdragsöversikten visar nu även använt och återstående antal timmar för hela uppdraget. Alla kurser visas samtidigt. Månadsunderlaget visar timpris och sparbekräftelsen anger konsult, timmar, kurs och veckostart.
+
+I en separat testmiljö med PostgreSQL 17, .NET 10 och Chromium gav 6 timmar på Frontend och 2 på Backend **8 000 kr** med ordinarie exempelpriser. Kontrollen omfattade omladdning, varning vid 16 timmar, förbrukad ram vid 20 och överskridande vid 21, avvisad negativ tid, tom månad och nytt försök efter ett simulerat hämtningsfel. Tabellerna kontrollerades vid 320, 375 och 1 280 pixlars bredd.
+
+SQL-kontrollerna kördes via en Postgres-klient med filerna inlästa i ordning och migreringsgrenen för den äldre modellen vald. Docker Compose och psql-kommandona kunde inte köras om i den miljön. Den tidigare slutkontrollen ovan gäller den tidigare versionen.
