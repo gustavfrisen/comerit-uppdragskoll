@@ -1,51 +1,95 @@
 import React, { useEffect, useState } from "react";
 import TimeReports from "./TimeReports.jsx";
+import { hours, money, number } from "./format.js";
 
-const number = new Intl.NumberFormat("sv-SE");
+function CourseBalance({ course }) {
+  const { namn, anvanda, kvar, varning, avtaladeTimmar, avtalatBelopp } =
+    course;
+  const percent = (anvanda / avtaladeTimmar) * 100;
+  const level = kvar <= 0 ? "full" : varning ? "near" : "normal";
+  const status =
+    kvar < 0
+      ? `Överskriden med ${hours(-kvar)}`
+      : kvar === 0
+        ? "Hela ramen är förbrukad"
+        : varning
+          ? "Närmar sig gränsen"
+          : "Inom avtalad ram";
 
-export default function CourseList({ assignmentId, onSaved }) {
-  const [courses, setCourses] = useState([]);
+  return (
+    <article data-level={level}>
+      <div className="row">
+        <h4>{namn}</h4>
+        <strong>{number(percent)} %</strong>
+      </div>
+      <progress
+        aria-label={`Använd tid på ${namn}`}
+        max={avtaladeTimmar}
+        value={Math.min(anvanda, avtaladeTimmar)}
+      />
+      <div>
+        {number(anvanda)} av {hours(avtaladeTimmar)} · {money(avtalatBelopp)}
+      </div>
+      <p className="balance">
+        {status}
+        {kvar > 0 && ` · ${hours(kvar)} kvar`}
+      </p>
+    </article>
+  );
+}
+
+export default function CourseList({ assignment, onSaved }) {
+  const [courses, setCourses] = useState(null);
   const [selectedId, setSelectedId] = useState("");
   const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  async function loadCourses() {
-    try {
-      const response = await fetch(`/api/uppdrag/${assignmentId}/kurser`, {
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error();
-      const list = await response.json();
-      setCourses(list);
-      setSelectedId((current) => current || list[0]?.id || "");
-      setError(false);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision((value) => value + 1);
 
   useEffect(() => {
-    loadCourses();
-  }, [assignmentId]);
+    let active = true;
+    async function load() {
+      setError(false);
+      try {
+        const response = await fetch(`/api/uppdrag/${assignment.id}/kurser`, {
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (active) setCourses(data);
+      } catch {
+        if (active) setError(true);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [assignment.id, revision]);
+
   if (error)
     return (
-      <div role="alert">
+      <p role="alert">
         Kunde inte hämta kurserna.{" "}
-        <button onClick={loadCourses}>Försök igen</button>
-      </div>
+        <button onClick={refresh}>Försök igen</button>
+      </p>
     );
-  if (loading) return <p>Hämtar kurser…</p>;
-  const course = courses.find((item) => item.id === selectedId);
+  if (!courses) return <p role="status">Hämtar kurser…</p>;
+  const course = courses.find((item) => item.id === selectedId) ?? courses[0];
   if (!course) return <p>Inga kurser ännu.</p>;
 
   return (
-    <div className="course">
-      <label>
+    <>
+      <h3>Kurser</h3>
+      <div className="courses" aria-live="polite">
+        {courses.map((item) => (
+          <CourseBalance key={item.id} course={item} />
+        ))}
+      </div>
+      <h3>Registrera tid för {assignment.namn}</h3>
+      <label className="course-picker">
         Kurs
         <select
-          value={selectedId}
+          value={course.id}
           onChange={(event) => setSelectedId(event.target.value)}
         >
           {courses.map((item) => (
@@ -55,39 +99,14 @@ export default function CourseList({ assignmentId, onSaved }) {
           ))}
         </select>
       </label>
-      <h3>{course.namn}</h3>
-      <dl>
-        <div>
-          <dt>Avtalad ram</dt>
-          <dd>
-            {number.format(course.avtaladeTimmar)} timmar ·{" "}
-            {number.format(course.avtalatBelopp)} kr
-          </dd>
-        </div>
-        <div>
-          <dt>Använda timmar</dt>
-          <dd>{number.format(course.anvanda)}</dd>
-        </div>
-        <div>
-          <dt>Återstående timmar</dt>
-          <dd>{number.format(course.kvar)}</dd>
-        </div>
-      </dl>
-      {course.varning && (
-        <p className="warning" role="status">
-          {course.kvar < 0
-            ? `Kursramen är överskriden med ${number.format(-course.kvar)} timmar.`
-            : "Minst 80 procent av kursens timmar är använda."}
-        </p>
-      )}
       <TimeReports
         key={course.id}
-        courseId={course.id}
+        course={course}
         onSaved={() => {
-          loadCourses();
+          refresh();
           onSaved();
         }}
       />
-    </div>
+    </>
   );
 }

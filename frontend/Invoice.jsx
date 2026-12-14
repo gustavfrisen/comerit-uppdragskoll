@@ -1,18 +1,17 @@
 import React, { useEffect, useState } from "react";
 
-const number = new Intl.NumberFormat("sv-SE");
+import { currentMonth, money, monthName, number } from "./format.js";
 
 export default function Invoice({ revision }) {
-  const today = new Date();
-  const [month, setMonth] = useState(() =>
-    today.toLocaleDateString("sv-SE").slice(0, 7),
-  );
+  const [month, setMonth] = useState(currentMonth);
+  const validMonth = /^[0-9]{4}-(0[1-9]|1[0-2])$/.test(month);
+  const [retry, setRetry] = useState(0);
   const [rows, setRows] = useState([]);
   const [state, setState] = useState("loading");
   useEffect(() => {
     let active = true;
     async function load() {
-      if (!month) return;
+      if (!validMonth) return;
       setState("loading");
       try {
         const response = await fetch(`/api/fakturaunderlag?manad=${month}`, {
@@ -32,57 +31,71 @@ export default function Invoice({ revision }) {
     return () => {
       active = false;
     };
-  }, [month, revision]);
+  }, [month, validMonth, revision, retry]);
 
   return (
     <section>
-      <h2>Fakturaunderlag</h2>
-      <label>
-        Månad
-        <input
-          type="month"
-          value={month}
-          onChange={(event) => setMonth(event.target.value)}
-        />
-      </label>
-      {!month && <p>Välj månad.</p>}
-      {month && state === "loading" && <p>Hämtar underlag…</p>}
-      {month && state === "error" && (
-        <p role="alert">Kunde inte hämta fakturaunderlaget.</p>
+      <div className="row">
+        <h2>Fakturaunderlag</h2>
+        <label>
+          Månad
+          <input
+            type="month"
+            placeholder="ÅÅÅÅ-MM"
+            value={month}
+            onChange={(event) => setMonth(event.target.value)}
+          />
+        </label>
+      </div>
+      <p>Hela veckan räknas till den månad då måndagen infaller.</p>
+      {!validMonth && <p>Välj månad i formatet ÅÅÅÅ-MM.</p>}
+      {validMonth && state === "loading" && <p>Hämtar underlag…</p>}
+      {validMonth && state === "error" && (
+        <p role="alert">
+          Kunde inte hämta fakturaunderlaget.{" "}
+          <button onClick={() => setRetry(retry + 1)}>Försök igen</button>
+        </p>
       )}
-      {month && state === "ready" && rows.length === 0 && (
-        <p>Inga rapporterade timmar för vald månad.</p>
+      {validMonth && state === "ready" && rows.length === 0 && (
+        <p>Inga rapporterade timmar för {monthName(month)}.</p>
       )}
-      {month &&
+      {validMonth &&
         state === "ready" &&
         rows.map((assignment) => (
           <div key={assignment.uppdragId}>
-            <h3>{assignment.uppdragNamn}</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Kurs</th>
-                  <th>Timmar</th>
-                  <th>Belopp</th>
-                </tr>
-              </thead>
-              <tbody>
-                {assignment.kurser.map((course) => (
-                  <tr key={course.kursId}>
-                    <td>{course.kursNamn}</td>
-                    <td>{number.format(course.timmar)}</td>
-                    <td>{number.format(course.belopp)} kr</td>
+            <h3>
+              {assignment.uppdragNamn} · {monthName(month)}
+            </h3>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kurs</th>
+                    <th>Timmar</th>
+                    <th>Timpris</th>
+                    <th>Belopp</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th>Summa uppdrag</th>
-                  <td>{number.format(assignment.timmar)}</td>
-                  <td>{number.format(assignment.belopp)} kr</td>
-                </tr>
-              </tfoot>
-            </table>
+                </thead>
+                <tbody>
+                  {assignment.kurser.map((course) => (
+                    <tr key={course.kursId}>
+                      <td>{course.kursNamn}</td>
+                      <td>{number(course.timmar)}</td>
+                      <td>{money(course.timpris)}</td>
+                      <td>{money(course.belopp)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th>Summa uppdrag</th>
+                    <td>{number(assignment.timmar)}</td>
+                    <td></td>
+                    <td>{money(assignment.belopp)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
           </div>
         ))}
     </section>

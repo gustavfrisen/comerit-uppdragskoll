@@ -14,10 +14,13 @@ function App() {
       </header>
       <main>
         <h1>Uppdrag</h1>
-        <AssignmentList onSaved={() => setRevision((value) => value + 1)} />
+        <AssignmentList
+          revision={revision}
+          onSaved={() => setRevision((value) => value + 1)}
+        />
         <Invoice revision={revision} />
-        <DatabaseStatus />
       </main>
+      <DatabaseStatus />
     </>
   );
 }

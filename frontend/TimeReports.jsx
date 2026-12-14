@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 
+import { date, hours as formatHours, number } from "./format.js";
+
 async function getList(url) {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) throw new Error("Hämtningen misslyckades.");
@@ -17,8 +19,8 @@ function getMondayOfWeek(value) {
   return monday.toISOString().slice(0, 10);
 }
 
-export default function TimeReports({ courseId, onSaved }) {
-  const url = `/api/kurser/${courseId}/tidrapporter`;
+export default function TimeReports({ course, onSaved }) {
+  const url = `/api/kurser/${course.id}/tidrapporter`;
   const [consultants, setConsultants] = useState([]);
   const [reports, setReports] = useState([]);
   const [loadState, setLoadState] = useState("loading");
@@ -73,7 +75,9 @@ export default function TimeReports({ courseId, onSaved }) {
       // POST-svaret innehåller konsultens id. Namnet för den nya raden finns i formuläret.
       setReports((previous) => [{ ...report, konsultNamn }, ...previous]);
       hours.value = "";
-      setMessage("Tidrapporten är sparad.");
+      setMessage(
+        `Sparat för ${konsultNamn} · ${formatHours(report.timmar)} på ${course.namn}, veckan som börjar ${date(report.veckostart)}.`,
+      );
       onSaved();
     } catch {
       setMessage(
@@ -95,7 +99,6 @@ export default function TimeReports({ courseId, onSaved }) {
 
   return (
     <>
-      <h3>Registrera tid</h3>
       <form onSubmit={saveTimeReport}>
         <fieldset disabled={saving}>
           <label>
@@ -138,28 +141,30 @@ export default function TimeReports({ courseId, onSaved }) {
         </fieldset>
       </form>
       <p role="status">{message}</p>
-      <h3>Tidrapporter</h3>
+      <h3>Tidrapporter för {course.namn}</h3>
       {reports.length === 0 ? (
         <p>Inga tidrapporter ännu.</p>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Konsult</th>
-              <th>Veckans måndag</th>
-              <th>Timmar</th>
-            </tr>
-          </thead>
-          <tbody>
-            {reports.map((row) => (
-              <tr key={row.id}>
-                <td>{row.konsultNamn}</td>
-                <td>{row.veckostart}</td>
-                <td>{row.timmar.toLocaleString("sv-SE")}</td>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Konsult</th>
+                <th>Veckans måndag</th>
+                <th>Timmar</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {reports.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.konsultNamn}</td>
+                  <td>{date(row.veckostart)}</td>
+                  <td>{number(row.timmar)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

@@ -32,14 +32,13 @@ export default function DatabaseStatus() {
   }, []);
 
   return (
-    <section>
-      <h2>Databasstatus</h2>
+    <footer>
       <p role="status" data-state={status}>
         {messages[status]}
       </p>
       <button onClick={checkStatus} disabled={status === "loading"}>
         Kontrollera igen
       </button>
-    </section>
+    </footer>
   );
 }

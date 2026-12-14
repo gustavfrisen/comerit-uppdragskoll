@@ -1,57 +1,63 @@
 import React, { useEffect, useState } from "react";
 import CourseList from "./CourseList.jsx";
+import { hours, money } from "./format.js";
 
-const numberFormat = new Intl.NumberFormat("sv-SE", {
-  maximumFractionDigits: 2,
-});
-
-export default function AssignmentList({ onSaved }) {
-  const [assignments, setAssignments] = useState([]);
-  const [state, setState] = useState("loading");
-
-  async function loadAssignments() {
-    setState("loading");
-    try {
-      const response = await fetch("/api/uppdrag", { cache: "no-store" });
-      if (!response.ok) throw new Error("Kunde inte hämta uppdragen");
-      setAssignments(await response.json());
-      setState("ready");
-    } catch {
-      setState("error");
-    }
-  }
+export default function AssignmentList({ revision, onSaved }) {
+  const [assignments, setAssignments] = useState(null);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    loadAssignments();
-  }, []);
+    let active = true;
+    async function load() {
+      setError(false);
+      try {
+        const response = await fetch("/api/uppdrag", { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (active) setAssignments(data);
+      } catch {
+        if (active) setError(true);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [revision, retry]);
 
-  if (state === "loading") return <p role="status">Hämtar uppdrag…</p>;
-  if (state === "error")
+  if (error)
     return (
-      <section>
-        <p role="alert">Kunde inte hämta uppdragen.</p>
-        <button onClick={loadAssignments}>Försök igen</button>
-      </section>
+      <p role="alert">
+        Kunde inte hämta uppdragen.{" "}
+        <button onClick={() => setRetry(retry + 1)}>Försök igen</button>
+      </p>
     );
-  if (assignments.length === 0) return <p>Det finns inga uppdrag ännu.</p>;
+  if (!assignments) return <p role="status">Hämtar uppdrag…</p>;
+  if (!assignments.length) return <p>Det finns inga uppdrag ännu.</p>;
 
-  return assignments.map(({ id, namn, avtaladeTimmar, avtalatBelopp }) => (
-    <section key={id}>
-      <h2>{namn}</h2>
-      <dl>
+  return assignments.map((item) => (
+    <section key={item.id}>
+      <h2>{item.namn}</h2>
+      <dl className="summary">
         <div>
           <dt>Avtalad tid</dt>
-          <dd>
-            {numberFormat.format(avtaladeTimmar)}{" "}
-            {avtaladeTimmar === 1 ? "timme" : "timmar"}
-          </dd>
+          <dd>{hours(item.avtaladeTimmar)}</dd>
+        </div>
+        <div>
+          <dt>Använd tid</dt>
+          <dd>{hours(item.anvanda)}</dd>
+        </div>
+        <div>
+          <dt>Återstående tid</dt>
+          <dd>{hours(item.kvar)}</dd>
         </div>
         <div>
           <dt>Avtalat belopp</dt>
-          <dd>{numberFormat.format(avtalatBelopp)} kr</dd>
+          <dd>{money(item.avtalatBelopp)}</dd>
         </div>
       </dl>
-      <CourseList assignmentId={id} onSaved={onSaved} />
+      <CourseList assignment={item} onSaved={onSaved} />
     </section>
   ));
 }
