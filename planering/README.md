@@ -1,6 +1,6 @@
 # Planering för Comerit Uppdragskoll
 
-Jag planerade arbetet i fyra steg och uppskattade att det skulle ta 5 dagar och 3 timmar.
+Jag planerade arbetet i fyra steg och uppskattade att det skulle ta ungefär fem dagar.
 
 1. [Körmiljö](checklistor/steg-1.md) – Jag satte upp React, .NET och PostgreSQL med Docker Compose.
 2. [Tidrapportering](checklistor/steg-2.md) – Jag byggde ett formulär där konsulter kunde rapportera timmar per uppdrag och vecka.
