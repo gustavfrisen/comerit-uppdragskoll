@@ -21,10 +21,26 @@ BEGIN
         RAISE EXCEPTION 'Fel saldo på tom kurs';
     END IF;
 
+    BEGIN
+        INSERT INTO tidrapport (kurs_id, konsult_id, veckostart, timmar)
+        VALUES (kurs_a, person, '2026-11-30', -1);
+        RAISE EXCEPTION 'Negativa timmar accepterades';
+    EXCEPTION WHEN check_violation THEN
+        NULL;
+    END;
+    IF EXISTS (SELECT FROM fakturarad WHERE uppdrag_id = projekt) THEN
+        RAISE EXCEPTION 'Tomt uppdrag fick fakturarader';
+    END IF;
+
     -- Måndag 30 november styr även när resten av veckan infaller i december.
     INSERT INTO tidrapport (kurs_id, konsult_id, veckostart, timmar) VALUES
         (kurs_a, person, '2026-11-30', 6),
         (kurs_b, person, '2026-11-30', 2);
+    IF (SELECT anvanda FROM kurssaldo WHERE id = kurs_a) IS DISTINCT FROM 6
+        OR (SELECT anvanda FROM kurssaldo WHERE id = kurs_b) IS DISTINCT FROM 2
+        OR EXISTS (SELECT FROM fakturarad WHERE uppdrag_id = projekt AND manad = '2026-12-01') THEN
+        RAISE EXCEPTION 'Fel kursfördelning eller dubbelräkning vid månadsskifte';
+    END IF;
     IF (SELECT count(*) FROM fakturarad WHERE uppdrag_id = projekt AND manad = '2026-11-01') <> 2
         OR (SELECT belopp FROM fakturarad WHERE kurs_id = kurs_a AND manad = '2026-11-01') IS DISTINCT FROM 6000
         OR (SELECT belopp FROM fakturarad WHERE kurs_id = kurs_b AND manad = '2026-11-01') IS DISTINCT FROM 1600 THEN
@@ -46,7 +62,13 @@ BEGIN
     SELECT * INTO STRICT saldo FROM kurssaldo WHERE id = kurs_a;
     IF saldo.anvanda <> 16 OR saldo.kvar <> 4 OR NOT saldo.varning THEN RAISE EXCEPTION 'Fel vid 80 procent'; END IF;
 
-    INSERT INTO tidrapport (kurs_id, konsult_id, veckostart, timmar) VALUES (kurs_a, person, '2026-12-07', 5);
+    INSERT INTO tidrapport (kurs_id, konsult_id, veckostart, timmar) VALUES (kurs_a, person, '2026-12-07', 4);
+    SELECT * INTO STRICT saldo FROM kurssaldo WHERE id = kurs_a;
+    IF saldo.anvanda <> 20 OR saldo.kvar <> 0 OR NOT saldo.varning THEN
+        RAISE EXCEPTION 'Fel vid förbrukad ram';
+    END IF;
+
+    INSERT INTO tidrapport (kurs_id, konsult_id, veckostart, timmar) VALUES (kurs_a, person, '2026-12-07', 1);
     SELECT * INTO STRICT saldo FROM kurssaldo WHERE id = kurs_a;
     IF saldo.kvar <> -1 OR NOT saldo.varning THEN RAISE EXCEPTION 'Fel vid överskriden ram'; END IF;
     IF (SELECT anvanda FROM kurssaldo WHERE id = kurs_b) <> 10 THEN RAISE EXCEPTION 'Kurs B påverkades'; END IF;
