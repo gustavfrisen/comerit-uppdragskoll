@@ -1,6 +1,6 @@
 # Steg 3 – Uppföljning av timmar per kurs
 
-Målet är att kunna se hur många timmar en kurs har förbrukat och få en varning innan ramen tar slut. Enligt [omplaneringen](OMPLANERING-2026-12-08.md) behöver jag först kunna koppla både gamla och nya tidrapporter till rätt kurs.
+Målet är att kunna se hur många timmar en kurs har förbrukat och få en varning innan ramen tar slut. Enligt [omplaneringen](../02-omplanering.md) behöver jag först kunna koppla både gamla och nya tidrapporter till rätt kurs.
 
 ## Koppla rapporterna till kurser
 

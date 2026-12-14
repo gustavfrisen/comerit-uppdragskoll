@@ -1,18 +1,33 @@
-# Från kundkrav till leverans
+# Projektplanering för Comerit Uppdragskoll
 
-[Ursprungsplanen](PLANERING.md) uppskattade arbetet till **5 dagar och 3 timmar**. Den 7 december 2026 ändrade kunden kraven. [Omplaneringen den 8 december](OMPLANERING-2026-12-08.md) beskriver varför kursindelning och flytt av sparade timmar fick gå före uppföljningen.
+[1. Ursprungsplan](01-ursprungsplan.md) · [2. Omplanering](02-omplanering.md) · [3. Utfall och tester](03-utfall.md)
 
-| Arbetssteg och checklista | Ursprunglig uppskattning | Genomförande |
+Comerit behöver se när avtalade timmar håller på att ta slut och kunna fakturera varje månad. Från början skulle konsulterna rapportera tid på uppdrag. Den 7 december tillkom kravet att redovisa tiden per kurs, även för redan registrerade timmar.
+
+**Första prioritet blev att bevara de gamla rapporterna.** Om en rapport saknades eller räknades dubbelt skulle både kurssaldot och fakturan bli fel. Därför fick fördelningen av timmar och kontrollen av de fem äldre rapporterna gå före arbetet med varningar och fakturaunderlag.
+
+## Tidslinje för december 2026
+
+| Datum | Händelse |
+|---|---|
+| 6 december | [Ursprungsplanen](01-ursprungsplan.md) och körmiljön sparades i Git. Planen omfattade fyra steg och uppskattades till **5 dagar och 3 timmar**. |
+| 7 december | Kunden krävde en egen timram per kurs. En konsult skulle kunna rapportera på flera kurser samma vecka. |
+| 8 december | [Omplaneringen](02-omplanering.md) beskrev den nya arbetsordningen. Steg 2–4 sparades tillsammans i Git. Flytten av rapporterna och den första slutkontrollen dokumenterades. |
+| 14 december | Uppdragsöversikten, timpriserna och testerna uppdaterades. [Slutkontrollen](03-utfall.md#slutkontroll) omfattade även den uppdaterade appen i Docker. |
+
+## Arbetssteg och checklistor
+
+| Steg | Ursprunglig uppskattning | Vad som kontrollerades |
 |---|---:|---|
-| [1. Körmiljö](PLANERING-STEG-1.md) | 3 timmar | React, ASP.NET Core, Postgres och Docker Compose |
-| [2. Uppdrag och tidrapportering](PLANERING-STEG-2.md) | 2 dagar | Uppdrag, konsulter och veckorapporter |
-| [3. Uppföljning](PLANERING-STEG-3.md) | 1 dag | Kursmodell, migrering, kurssaldo och varningar |
-| [4. Fakturaunderlag](PLANERING-STEG-4.md) | 2 dagar | Kursrader, uppdragssummor och slutkontroll |
+| [1. Körmiljö](checklistor/steg-1.md) | 3 timmar | Appen startar med Docker Compose och visar databasens status. |
+| [2. Tidrapportering](checklistor/steg-2.md) | 2 dagar | Den första versionen sparar tid per uppdrag, konsult och vecka. |
+| [3. Kursuppföljning](checklistor/steg-3.md) | 1 dag | Alla fem äldre rapporter finns kvar. Varje kurs varnar vid 80 procent av sin egen ram. |
+| [4. Fakturaunderlag](checklistor/steg-4.md) | 2 dagar | Kursraderna summeras till rätt antal timmar och belopp för uppdraget varje månad. |
 
-[Utfallet](UTFALL-STEG-3-4.md) jämför arbetet med planen och visar hur de fem äldre rapporterna fördelades. Faktisk arbetstid registrerades inte. Varken total tidsavvikelse eller kravändringens tidskostnad kan därför fastställas.
+## Underlag för uppföljningen
 
-## Efterföljande förbättringar
+Översikten sammanställdes i efterhand. Enligt omplaneringen var steg 2 klart när kravet ändrades. Eftersom steg 2–4 ingår i [samma commit](https://github.com/gustavfrisen/comerit-uppdragskoll/commit/92f5842bb52df3e77118772ec9ec77e0776dcb01) går det inte att fastställa slutdatumet för steg 2 enbart från Git.
 
-Den separata uppskattningen för förbättringarna var 6–9 timmar. Den omfattade planuppföljning (1 timme), README och datamodell (1–2 timmar), gränssnitt och kursöversikt (2–3 timmar), fakturaunderlag och återkoppling (1 timme) samt tester (1–2 timmar). Den ingår inte i ursprungsestimatet.
+Faktisk arbetstid registrerades inte. [Jämförelsen mellan plan och utfall](03-utfall.md) visar vilka arbetsmoment som tillkom och hur de kontrollerades.
 
 [Starta och prova lösningen](../README.md)

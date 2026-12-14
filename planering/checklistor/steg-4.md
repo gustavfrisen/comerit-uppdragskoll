@@ -1,6 +1,6 @@
 # Steg 4 – Fakturaunderlag och slutkontroll
 
-Målet är att välja en månad och se fakturerbara timmar och kronor per kurs och uppdrag. Underlaget bygger på de kurskopplade rapporterna från [steg 3](PLANERING-STEG-3.md).
+Målet är att välja en månad och se fakturerbara timmar och kronor per kurs och uppdrag. Underlaget bygger på de kurskopplade rapporterna från [steg 3](steg-3.md).
 
 ## Ta fram ett månadsunderlag
 
@@ -14,6 +14,6 @@ Målet är att välja en månad och se fakturerbara timmar och kronor per kurs o
 
 ## Kontrollera leveransen
 
-- [x] **5. Uppdatera dokumentationen.** Beskriv datamodellen, beräkningsreglerna och hur befintliga rapporter fick sin kurs. Jämför utfallet med [ursprungsplanen](PLANERING.md) och ange kända brister och prioriteringar. Klart när README visar hur jag startar projektet och kör testerna.
+- [x] **5. Uppdatera dokumentationen.** Beskriv datamodellen, beräkningsreglerna och hur befintliga rapporter fick sin kurs. Jämför utfallet med [ursprungsplanen](../01-ursprungsplan.md) och ange kända brister och prioriteringar. Klart när README visar hur jag startar projektet och kör testerna.
 
 - [x] **6. Prova från en ny klon.** Följ README, kör de automatiska testerna och prova hela flödet från tidrapport till kursvarning och månadsunderlag. Klart när projektet startar med `docker compose up`, testerna går igenom och jag kan följa samma timmar från formuläret till uppdragets fakturasumma.

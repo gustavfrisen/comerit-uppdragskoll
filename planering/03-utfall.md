@@ -1,6 +1,6 @@
 # Utfall efter kurskravet
 
-[Planeringsöversikt](README.md) · [Ursprungsplan](PLANERING.md) · [Omplanering](OMPLANERING-2026-12-08.md)
+[Planeringsöversikt](README.md) · [Ursprungsplan](01-ursprungsplan.md) · [Omplanering](02-omplanering.md)
 
 ## Plan jämfört med genomförande
 
@@ -12,6 +12,8 @@
 | 4 · 2 dagar | Visa månadssumma per uppdrag och slutkontrollera | Kursrader med egna timpriser tillkom. Kontrollerna behövde visa att samma konsult kunde arbeta på två kurser samma vecka utan dubbelräkning. |
 
 De fyra flödena finns i lösningen. Den ursprungliga uppskattningen var 5 dagar och 3 timmar. Faktisk tid per steg och för merarbetet registrerades inte. Det går därför att jämföra arbetsinnehållet men inte att ange en uppmätt tidsavvikelse.
+
+För de senare förbättringarna gjordes en separat uppskattning på **6–9 timmar**. Den omfattade planuppföljning (1 timme), README och datamodell (1–2 timmar), gränssnitt och kursöversikt (2–3 timmar), fakturaunderlag och återkoppling (1 timme) samt tester (1–2 timmar). Den siffran avser förbättringarna och säger inget om hur lång tid själva kravändringen tog.
 
 ## Fördelning av äldre exempelrapporter
 
@@ -31,12 +33,20 @@ De prioriterade delarna var att bevara historiken, kunna registrera nya timmar o
 
 ## Slutkontroll
 
+### 8 december · Första versionen med kurser
+
 En ny lokal Git-klon startade med Docker Compose och en tom databasvolym. De automatiska SQL-testerna gick igenom. I Edge registrerades tid för samma konsult på två kurser samma vecka. Båda rapporterna gick att läsa tillbaka efter omladdning. Med testpriserna 1 000 respektive 800 kr visade novemberunderlaget 8 timmar och 7 600 kr. Ytterligare 10 timmar på den första kursen i december utlöste varningen vid 16 av 20 timmar. En månad utan rapporter gav ett tomt underlag.
 
-## Senare förbättringar och kontroll
+### 14 december · Uppdaterad version
 
 Uppdragsöversikten visar nu även använt och återstående antal timmar för hela uppdraget. Alla kurser visas samtidigt. Månadsunderlaget visar timpris och sparbekräftelsen anger konsult, timmar, kurs och veckostart.
 
-I en separat testmiljö med PostgreSQL 17, .NET 10 och Chromium gav 6 timmar på Frontend och 2 på Backend **8 000 kr** med ordinarie exempelpriser. Kontrollen omfattade omladdning, varning vid 16 timmar, förbrukad ram vid 20 och överskridande vid 21, avvisad negativ tid, tom månad och nytt försök efter ett simulerat hämtningsfel. Tabellerna kontrollerades vid 320, 375 och 1 280 pixlars bredd.
+| Kontroll | Resultat |
+|---|---|
+| Docker Compose och Chromium | Appen nådde databasen. Efter omladdning låg Saras 6 timmar på Frontend och 2 timmar på Backend kvar på rätt kurs. |
+| Fakturaunderlag | Båda kurserna kostade 1 000 kr per timme i den nya testdatabasen. November gav därför **8 timmar och 8 000 kr**. Januari 2027 var tom. |
+| Kursram på 20 timmar | Varning vid 16 timmar, förbrukad ram vid 20 och överskridande med 1 timme vid 21. |
+| Felhantering | API:t avvisade negativa timmar, noll timmar, tre decimaler och fel veckostart. Ett nytt försök fungerade efter ett simulerat hämtningsfel. |
+| Skärmbredd | Sidan rymdes utan horisontell sidrullning vid 320, 375 och 1 280 pixlar. |
 
-SQL-kontrollerna kördes via en Postgres-klient med filerna inlästa i ordning och migreringsgrenen för den äldre modellen vald. Docker Compose och psql-kommandona kunde inte köras om i den miljön. Den tidigare slutkontrollen ovan gäller den tidigare versionen.
+I en separat PostgreSQL 17-miljö godkändes [saldotestet](../tests/kursuppfoljning.sql) och [migreringstestet](../tests/migrering.sql). När migreringen kördes en andra gång fanns fortfarande fem rapporter med totalt 33,5 timmar.

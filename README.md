@@ -92,7 +92,7 @@ Varje kurs har en positiv timram. En tidrapport har ett eget id, en kurs, en kon
 
 ## Kravändringen den 7 december och äldre rapporter
 
-Kunden behövde redovisning per kurs även för redan registrerade timmar. [Migreringen](db/003-kurser.sql) kopplar därför varje gammalt rapport-id till en kurs inom rätt uppdrag. Den jämför antal, id, uppdrag, konsult, vecka och timmar före och efter flytten i en transaktion. [Avstämningen](planering/UTFALL-STEG-3-4.md) visar antagandena för varje exempelrapport.
+Kunden behövde redovisning per kurs även för redan registrerade timmar. [Migreringen](db/003-kurser.sql) kopplar därför varje gammalt rapport-id till en kurs inom rätt uppdrag. Den jämför antal, id, uppdrag, konsult, vecka och timmar före och efter flytten i en transaktion. [Avstämningen](planering/03-utfall.md) visar antagandena för varje exempelrapport.
 
 En ny volym kör skripten automatiskt. För en **befintlig volym från steg 2**, kontrollera kursfördelningen i skriptet och kör följande med databasen igång.
 
@@ -142,4 +142,4 @@ docker compose exec -T db psql -U comerit -d comerit < tests/kursuppfoljning.sql
 
 ## Planering och resultat
 
-[Samlad översikt och checklistor](planering/README.md) · [Ursprungsplan](planering/PLANERING.md) · [Omplanering](planering/OMPLANERING-2026-12-08.md) · [Utfall och slutkontroll](planering/UTFALL-STEG-3-4.md)
+[Samlad översikt och checklistor](planering/README.md) · [Ursprungsplan](planering/01-ursprungsplan.md) · [Omplanering](planering/02-omplanering.md) · [Utfall och slutkontroll](planering/03-utfall.md)

@@ -1,6 +1,6 @@
 # Omplanering 8 december 2026 – tidrapportering per kurs
 
-När kundens krav ändrades den 7 december var steg 1 och 2 i [ursprungsplanen](PLANERING.md) klara. Körmiljön fungerar och jag kan registrera timmar per uppdrag, konsult och vecka. Nästa steg var att räkna använda och återstående timmar. Jag börjar i stället med kursindelningen eftersom både uppföljningen och fakturaunderlaget behöver veta vilken kurs varje timme tillhör.
+När kundens krav ändrades den 7 december var steg 1 och 2 i [ursprungsplanen](01-ursprungsplan.md) klara. Körmiljön fungerar och jag kan registrera timmar per uppdrag, konsult och vecka. Nästa steg var att räkna använda och återstående timmar. Jag börjar i stället med kursindelningen eftersom både uppföljningen och fakturaunderlaget behöver veta vilken kurs varje timme tillhör.
 
 ## Ny arbetsordning
 
