@@ -24,9 +24,12 @@ static class ProjectEndpoints
         CancellationToken cancellationToken)
     {
         await using var command = database.CreateCommand("""
-            SELECT id, namn, avtalade_timmar, avtalat_belopp
-            FROM uppdrag
-            ORDER BY namn, id
+            SELECT u.id, u.namn, u.avtalade_timmar, u.avtalat_belopp,
+                   coalesce(sum(k.anvanda), 0) AS anvanda,
+                   u.avtalade_timmar - coalesce(sum(k.anvanda), 0) AS kvar
+            FROM uppdrag u LEFT JOIN kurssaldo k ON k.uppdrag_id = u.id
+            GROUP BY u.id
+            ORDER BY u.namn, u.id
             """);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         var uppdrag = new List<Uppdrag>();
@@ -36,7 +39,9 @@ static class ProjectEndpoints
                 Id: reader.GetGuid(0),
                 Namn: reader.GetString(1),
                 AvtaladeTimmar: reader.GetDecimal(2),
-                AvtalatBelopp: reader.GetDecimal(3)));
+                AvtalatBelopp: reader.GetDecimal(3),
+                Anvanda: reader.GetDecimal(4),
+                Kvar: reader.GetDecimal(5)));
         }
 
         return Results.Ok(uppdrag);
@@ -58,5 +63,5 @@ static class ProjectEndpoints
     }
 }
 
-record Uppdrag(Guid Id, string Namn, decimal AvtaladeTimmar, decimal AvtalatBelopp);
+record Uppdrag(Guid Id, string Namn, decimal AvtaladeTimmar, decimal AvtalatBelopp, decimal Anvanda, decimal Kvar);
 record Konsult(Guid Id, string Namn);

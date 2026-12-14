@@ -29,7 +29,7 @@ static class CourseEndpoints
         }
 
         await using var command = database.CreateCommand("""
-            SELECT u.id, u.namn, k.id, k.namn, f.timmar, f.belopp
+            SELECT u.id, u.namn, k.id, k.namn, f.timmar, f.belopp, round(k.avtalat_belopp / k.avtalade_timmar, 2) AS timpris
             FROM fakturarad f
             JOIN kurs k ON k.id = f.kurs_id
             JOIN uppdrag u ON u.id = f.uppdrag_id
@@ -41,7 +41,7 @@ static class CourseEndpoints
         while (await reader.ReadAsync(ct))
         {
             rows.Add(new Fakturarad(reader.GetGuid(0), reader.GetString(1), reader.GetGuid(2),
-                reader.GetString(3), reader.GetDecimal(4), reader.GetDecimal(5)));
+                reader.GetString(3), reader.GetDecimal(4), reader.GetDecimal(5), reader.GetDecimal(6)));
         }
 
         // Summera samma avrundade kursrader som användaren ser i underlaget.
@@ -58,4 +58,4 @@ static class CourseEndpoints
 
 record Kurssaldo(Guid Id, string Namn, decimal AvtaladeTimmar, decimal AvtalatBelopp,
     decimal Anvanda, decimal Kvar, bool Varning);
-record Fakturarad(Guid UppdragId, string UppdragNamn, Guid KursId, string KursNamn, decimal Timmar, decimal Belopp);
+record Fakturarad(Guid UppdragId, string UppdragNamn, Guid KursId, string KursNamn, decimal Timmar, decimal Belopp, decimal Timpris);
