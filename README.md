@@ -1,61 +1,96 @@
 # Comerit Uppdragskoll
 
-Comerit AB säljer utbildningsuppdrag med en avtalad timram. När avtalen och tidrapporterna finns på olika ställen kan en övertrassering upptäckas först vid faktureringen. Uppdragskoll visar hur mycket tid som återstår på varje kurs medan arbetet pågår och sammanställer månadens fakturaunderlag från samma rapporter.
+Comerit AB behöver veta när timmarna i ett utbildningsuppdrag börjar ta slut. I Uppdragskoll kan konsulter rapportera tid per kurs, följa hur många timmar som återstår och ta fram månadens fakturaunderlag.
 
-## Fyra kundflöden
+[Kom igång](#kom-igång) · [Prova appen](#prova-appen) · [Teknik och kod](#teknik-och-kod) · [Tester](#tester) · [Planering](#planering)
 
-| Behov | Så fungerar det |
-|---|---|
-| Se avtalet | Varje uppdrag visar avtalat belopp samt avtalad, använd och återstående tid. |
-| Registrera tid | Välj kurs inom uppdraget, konsult och vecka. Samma konsult kan rapportera på flera kurser samma vecka. |
-| Följ förbrukningen | Alla kurser visar saldo, procent och status. En varning visas vid 80 procent. Vid 100 procent är ramen förbrukad. Därefter visas överskridandet i timmar. |
-| Ta fram fakturaunderlag | Välj månad för att se timmar, timpris och belopp per kurs samt total tid och belopp per uppdrag. |
+## Kom igång
 
-## Starta med Docker Compose
+Du behöver Docker med Compose och lediga portar 3000 och 8080. Kör startkommandot i mappen där [compose.yaml](compose.yaml) ligger.
 
-Använd Docker Desktop med Linux-containrar eller Docker Engine med Compose på Linux. Portarna 3000 och 8080 behöver vara lediga.
+<details>
+<summary>Saknar du projektet? Klona det med Git</summary>
 
 ```sh
 git clone https://github.com/gustavfrisen/comerit-uppdragskoll.git
 cd comerit-uppdragskoll
-docker compose up
 ```
 
-Vid första starten hämtar Docker beroenden, bygger tjänsterna och skapar en databasvolym. Låt terminalen vara öppen. Öppna [appen](http://127.0.0.1:3000/) och kontrollera att sidfoten visar **Databasen är ansluten**. Om tjänsterna håller på att starta, välj **Kontrollera igen** och **Försök igen** vid misslyckade hämtningar. Du kan även öppna [status-API:t](http://127.0.0.1:8080/api/status).
+</details>
 
-Avsluta med Ctrl+C. Starta igen med `docker compose up`. Den namngivna volymen behåller rapporterna. Efter kodändringar bygger du om med `docker compose up --build`.
+```sh
+docker compose up --build
+```
 
-## Prova från tidrapport till fakturaunderlag
+Öppna [Uppdragskoll](http://127.0.0.1:3000/) när tjänsterna har startat. Längst ned ska det stå **Databasen är ansluten**. Om databasen fortfarande startar, vänta en stund och välj **Kontrollera igen**. Du kan också [kontrollera anslutningen via API:t](http://127.0.0.1:8080/api/status).
 
-Utgå från en ny volym. Webbutveckling har 40 timmar och 40 000 kr, fördelat lika på två kurser. Inga timmar är registrerade från början.
+Avsluta med **Ctrl+C**. Rapporterna finns kvar nästa gång du kör `docker compose up`.
 
-1. Välj **Frontend**, **Sara Lind** och **vecka 49 år 2026**. Spara 6 timmar. Kontrollera bekräftelsen och att kursen har 14 timmar kvar.
-2. Välj **Backend** och registrera 2 timmar för samma konsult och vecka. Uppdraget har nu 8 använda och 32 återstående timmar.
-3. Ladda om sidan och välj kurserna i tur och ordning. Kontrollera att varje rapport ligger på rätt kurs.
-4. Välj **november 2026** under **Fakturaunderlag**. Vecka 49 börjar måndag 30 november. Frontend visar 6 000 kr, Backend 2 000 kr och uppdraget **8 timmar och 8 000 kr**.
-5. Spara ytterligare 10 timmar på Frontend för vecka 50. Kursen visar 16 av 20 timmar och en varning. November är oförändrad. December visar 10 timmar och 10 000 kr.
-6. Spara 4 timmar till på Frontend för vecka 50 och sedan 1 till. Statusen går från förbrukad ram till överskriden med 1 timme. Välj januari 2027 för att se en tom månad.
+## Prova appen
 
-Varje sparning skapar en ny rapport. Om du upprepar demonstrationen i samma volym läggs timmarna till de tidigare.
+På en ny installation har uppdraget **Webbutveckling** 40 timmar och 40 000 kr, jämnt fördelade på kurserna Frontend och Backend. Varje gång du sparar läggs tiden till tidigare rapporter.
 
-### Varför exemplen ger olika belopp
+1. Öppna **Veckorapport**. Välj **Sara Lind**, år **2026** och vecka **49**. Ange 6 timmar på Frontend och 2 på Backend. Klicka på **Spara veckan**.
+2. Öppna **Översikt**. Nu ska 32 timmar återstå på uppdraget. Välj **Visa rapporter** för att se vem som rapporterat tid på varje kurs.
+3. Öppna **Fakturaunderlag** och välj **november 2026**. Summan ska vara **8 timmar och 8 000 kr**. Hela veckan räknas till november eftersom måndagen infaller den 30 november.
 
-| Scenario | Timmar | Belopp |
-|---|---:|---:|
-| Ny installation efter steg 1–4, båda kurserna kostar 1 000 kr/timme | 8 | 8 000 kr |
-| SQL-test med 6 timmar à 1 000 kr och 2 timmar à 800 kr | 8 | 7 600 kr |
-| Fem historiska rapporter, 25 timmar på Frontend och 8,5 på Backend | 33,5 | 33 500 kr |
+Vill du se varningen? Spara ytterligare 10 timmar på Frontend för vecka 50. Då har kursen använt 16 av 20 timmar (80 %). De nya timmarna hamnar på december månads underlag.
 
-De fem äldre rapporterna ingår endast i migreringsexemplet. De skapas inte automatiskt vid nyinstallation.
+## Teknik och kod
 
-## Teknik och projektstruktur
+| Del | Teknik |
+|---|---|
+| Gränssnitt | React 19, JavaScript, CSS och Vite 7 |
+| API | C#, ASP.NET Core på .NET 10 och Npgsql 11 |
+| Databas | PostgreSQL 17 |
+| Lokal körning | Docker Compose |
 
-- [frontend](frontend/) innehåller React och Vite. Webbläsaren anropar `/api` via Vites proxy.
-- [backend](backend/) innehåller ASP.NET Core och Npgsql. API:t validerar rapporter och summerar månadens avrundade kursrader per uppdrag.
-- [db](db/) innehåller Postgres-skript i körordning. Vyn `kurssaldo` beräknar förbrukning och varning. Uppdragets saldo bygger på kursernas använda timmar. Vyn `fakturarad` beräknar månadsraderna.
-- [compose.yaml](compose.yaml) kopplar samman tjänsterna. [tests](tests/) innehåller SQL-kontrollerna.
+<details>
+<summary>Projektstruktur</summary>
 
-## Datamodell
+```text
+comerit-uppdragskoll/
+├── backend/
+│   ├── Endpoints/       API-anrop och SQL-frågor
+│   ├── Models/          Data som API:t tar emot och skickar
+│   └── Program.cs       Start och registrering av API-anrop
+├── db/                  SQL-skript i körordning
+├── frontend/src/
+│   ├── components/      React-komponenter
+│   ├── hooks/           Gemensam logik för datahämtning
+│   └── utils/           Tid, veckor och formatering
+├── planering/
+│   └── checklistor/     Arbetsmoment för varje steg
+├── tests/
+│   ├── db/              SQL-tester
+│   └── frontend/        Enhetstester i Node.js
+├── .gitignore
+├── compose.yaml
+└── README.md
+```
+
+</details>
+
+<details>
+<summary>API och tidrapportering</summary>
+
+Vite skickar anrop till `/api` vidare till [backend](backend/Program.cs). Formuläret omvandlar timmar och minuter till decimaltimmar med två decimaler. Tomma rader och nollor hoppas över. API:t sparar veckans nya rader i en gemensam transaktion.
+
+| Metod | Sökväg | Funktion |
+|---|---|---|
+| GET | `/api/status` | Kontrollera databasanslutningen |
+| GET | `/api/uppdrag` | Hämta uppdrag och saldon |
+| GET | `/api/konsulter` | Lista konsulter |
+| GET | `/api/uppdrag/{uppdragId}/kurser` | Hämta kurser och saldon |
+| GET | `/api/kurser/{kursId}/tidrapporter` | Visa kursens rapporter |
+| POST | `/api/kurser/{kursId}/tidrapporter` | Spara en rapport |
+| POST | `/api/uppdrag/{uppdragId}/veckorapporter` | Spara en veckorapport |
+| GET | `/api/fakturaunderlag?manad=2026-11` | Hämta underlaget för november 2026 |
+
+</details>
+
+<details>
+<summary>Datamodell och beräkningar</summary>
 
 ```mermaid
 erDiagram
@@ -88,39 +123,59 @@ erDiagram
     }
 ```
 
-Varje kurs har en positiv timram. En tidrapport har ett eget id, en kurs, en konsult, veckans måndagsdatum och positiva timmar med högst två decimaler. Uppdraget följer av kursen. Flera rapporter på samma kurs och vecka summeras.
+En tidrapport hör till en kurs och en konsult. Flera rapporter för samma vecka summeras. Vyn `kurssaldo` räknar alla rapporterade timmar på kursen. Vyn `fakturarad` grupperar timmarna per kurs och månad.
 
-## Kravändringen den 7 december och äldre rapporter
+Timpriset är kursens avtalade belopp delat med antalet avtalade timmar. Varje kursbelopp avrundas till ören innan API:t summerar uppdraget.
 
-Kunden behövde redovisning per kurs även för redan registrerade timmar. [Migreringen](db/003-kurser.sql) kopplar därför varje gammalt rapport-id till en kurs inom rätt uppdrag. Den jämför antal, id, uppdrag, konsult, vecka och timmar före och efter flytten i en transaktion. [Avstämningen](planering/03-utfall.md) visar antagandena för varje exempelrapport.
+</details>
 
-En ny volym kör skripten automatiskt. För en **befintlig volym från steg 2**, kontrollera kursfördelningen i skriptet och kör följande med databasen igång.
+<details>
+<summary>Kravändringen den 7 december och migrering av äldre rapporter</summary>
+
+Kunden ville kunna följa timmar per kurs även för äldre rapporter. Jag kopplade därför fem rapporter till rätt kurs och [kontrollerade att alla 33,5 timmar fanns kvar](planering/03-utfall.md).
+
+En ny databas kör [SQL-skripten](db/) automatiskt och börjar utan rapporter. Följande kommando gäller **bara en befintlig databas från steg 2**. Kontrollera först kopplingen mellan rapporter och kurser i [migreringsskriptet](db/003-kurser.sql). Kör sedan med databasen igång.
 
 ```sh
 docker compose exec -T db psql -U comerit -d comerit -f /docker-entrypoint-initdb.d/003-kurser.sql
 ```
 
-Om någon rapport saknar entydig koppling avbryts flytten. Ta reda på rätt kurs och komplettera fördelningstabellen innan du försöker igen.
+Om en rapport saknar rätt kurs avbryts migreringen. Kontrollera kursen och komplettera fördelningstabellen innan du försöker igen.
 
-## Automatiska tester
+</details>
 
-Öppna en andra terminal i repomappen medan projektet körs. [Saldotestet](tests/kursuppfoljning.sql) kontrollerar bland annat tom kurs, negativa timmar, 15,5, 16, 20 och 21 timmar av 20, separata kurssaldon, månadsskifte och belopp. Det avbryter vid fel och återställer testuppgifterna med `ROLLBACK`.
+### Antaganden och begränsningar
+
+- Jag valde varningsgränsen 80 % eftersom kunden inte angav en gräns. Det går att rapportera tid även när timmarna är slut.
+- Uppdrag och kursavtal läggs in via SQL. Ändrade priser påverkar även äldre underlag eftersom appen saknar prishistorik.
+- Appen är avsedd för lokal demonstration och saknar inloggning och behörighetskontroll.
+
+## Tester
+
+Kör kommandona från projektmappen. [Frontendtesterna](tests/frontend/) kontrollerar tidsberäkningar och ISO-veckor. De kräver bara Node.js, exempelvis version 24.
+
+```sh
+node --test tests/frontend/duration.test.mjs tests/frontend/weeks.test.mjs
+```
+
+<details>
+<summary>Databastester med Docker Compose</summary>
+
+Öppna en andra terminal medan databasen körs. [Saldotestet](tests/db/kursuppfoljning.sql) kontrollerar bland annat varningsgränsen, månadsskiften och fakturabelopp. Det ångrar alla ändringar med `ROLLBACK`.
 
 **PowerShell**
 
 ```powershell
-Get-Content -Raw -Encoding utf8 tests/kursuppfoljning.sql | docker compose exec -T db psql -U comerit -d comerit
+Get-Content -Raw -Encoding utf8 tests/db/kursuppfoljning.sql | docker compose exec -T db psql -U comerit -d comerit
 ```
 
-**Linux**
+**Bash**
 
 ```sh
-docker compose exec -T db psql -U comerit -d comerit < tests/kursuppfoljning.sql
+docker compose exec -T db psql -U comerit -d comerit < tests/db/kursuppfoljning.sql
 ```
 
-### Testa migreringen separat
-
-[Migreringstestet](tests/migrering.sql) bygger steg 2 i en ny testdatabas och kör den riktiga migreringen på de fem exempelrapporterna. Det kontrollerar rapporternas innehåll, rätt kurs och fakturasumman. Kör i Bash från repomappen. Det unika databasnamnet gör att testet kan köras flera gånger.
+[Migreringstestet](tests/db/migrering.sql) kontrollerar de fem äldre rapporterna och fakturasumman på 33 500 kr. Kör i Bash för att skapa en separat testdatabas och ta bort den efteråt.
 
 ```bash
 (
@@ -128,18 +183,12 @@ docker compose exec -T db psql -U comerit -d comerit < tests/kursuppfoljning.sql
   testdb="comerit_migrering_$$"
   docker compose exec -T db createdb -U comerit "$testdb"
   trap 'docker compose exec -T db dropdb -U comerit "$testdb"' EXIT
-  docker compose exec -T db psql -U comerit -d "$testdb" < tests/migrering.sql
+  docker compose exec -T db psql -U comerit -d "$testdb" < tests/db/migrering.sql
 )
 ```
 
-## Antaganden och kända begränsningar
+</details>
 
-- Varningsgränsen är satt till 80 procent eftersom kunden inte angav en gräns. Tid kan registreras efter att ramen har tagit slut.
-- Hela veckan tillhör måndagens månad eftersom daglig fördelning saknas. Kurssaldot gäller däremot alla månader tillsammans.
-- Timpriset är kursens avtalade belopp delat med dess avtalade timmar. Visat timpris avrundas till ören. Kursbeloppet beräknas med full precision och avrundas sedan till ören före summering.
-- Ändrade avtalspriser påverkar även äldre månader. Prishistorik saknas. Uppdrag och kursavtal läggs in via SQL.
-- Appen är avsedd för lokal demonstration och saknar inloggning och behörighetskontroll.
+## Planering
 
-## Planering och resultat
-
-[Samlad översikt och checklistor](planering/README.md) · [Ursprungsplan](planering/01-ursprungsplan.md) · [Omplanering](planering/02-omplanering.md) · [Utfall och slutkontroll](planering/03-utfall.md)
+[Översikt och checklistor](planering/README.md) · [Ursprungsplan](planering/01-ursprungsplan.md) · [Omplanering](planering/02-omplanering.md) · [Resultat och slutkontroll](planering/03-utfall.md)
