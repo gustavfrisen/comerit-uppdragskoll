@@ -7,12 +7,13 @@ var connectionString = builder.Configuration.GetConnectionString("Comerit")
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 var app = builder.Build();
 
-app.MapGet("/api/status", ProjectEndpoints.GetDatabaseStatus);
-app.MapGet("/api/uppdrag", ProjectEndpoints.ListAssignments);
-app.MapGet("/api/konsulter", ProjectEndpoints.ListConsultants);
+app.MapGet("/api/status", StatusEndpoints.GetDatabaseStatus);
+app.MapGet("/api/uppdrag", AssignmentEndpoints.ListAssignments);
+app.MapGet("/api/konsulter", ConsultantEndpoints.ListConsultants);
 
 app.MapGet("/api/uppdrag/{uppdragId:guid}/kurser", CourseEndpoints.ListCourses);
-app.MapGet("/api/fakturaunderlag", CourseEndpoints.GetInvoice);
+app.MapGet("/api/fakturaunderlag", InvoiceEndpoints.GetInvoice);
+app.MapPost("/api/uppdrag/{uppdragId:guid}/veckorapporter", TimeReportEndpoints.CreateWeek);
 
 var rapporter = app.MapGroup("/api/kurser/{kursId:guid}/tidrapporter");
 rapporter.MapGet("", TimeReportEndpoints.ListTimeReports);

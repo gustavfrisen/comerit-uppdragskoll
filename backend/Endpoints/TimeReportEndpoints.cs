@@ -2,6 +2,49 @@ using Npgsql;
 
 static class TimeReportEndpoints
 {
+    static bool ValidHours(decimal hours) =>
+        hours > 0 && hours <= 99_999_999.99m && decimal.Round(hours, 2) == hours;
+
+    public static async Task<IResult> CreateWeek(
+        Guid uppdragId, Veckorapport rapport, NpgsqlDataSource database, CancellationToken ct)
+    {
+        if (rapport.Veckostart is not DateOnly monday || monday.DayOfWeek != DayOfWeek.Monday)
+            return Results.BadRequest("Ange veckans måndagsdatum.");
+
+        var rows = rapport.Rader;
+        if (rows is not { Length: > 0 } || rows.Any(row => row is null || !ValidHours(row.Timmar)))
+            return Results.BadRequest("Ange positiva timmar med högst åtta heltalssiffror och två decimaler.");
+        if (rows.Select(row => row.KursId).Distinct().Count() != rows.Length)
+            return Results.BadRequest("Ange bara en rad per kurs.");
+
+        await using var connection = await database.OpenConnectionAsync(ct);
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            await using var command = new NpgsqlCommand("""
+                INSERT INTO tidrapport (kurs_id, konsult_id, veckostart, timmar)
+                SELECT k.id, $2, $3, r.timmar
+                FROM unnest($4::uuid[], $5::numeric[]) AS r(kurs_id, timmar)
+                JOIN kurs k ON k.id = r.kurs_id
+                WHERE k.uppdrag_id = $1
+                """, connection, transaction);
+            command.Parameters.AddWithValue(uppdragId);
+            command.Parameters.AddWithValue(rapport.KonsultId);
+            command.Parameters.AddWithValue(monday);
+            command.Parameters.AddWithValue(rows.Select(row => row.KursId).ToArray());
+            command.Parameters.AddWithValue(rows.Select(row => row.Timmar).ToArray());
+            // Om någon kurs saknas rullas hela veckan tillbaka när transaktionen stängs.
+            if (await command.ExecuteNonQueryAsync(ct) != rows.Length)
+                return Results.BadRequest("Alla kurser måste tillhöra uppdraget.");
+            await transaction.CommitAsync(ct);
+            return Results.NoContent();
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        {
+            return Results.BadRequest("Kursen eller konsulten finns inte.");
+        }
+    }
+
     public static async Task<IResult> ListTimeReports(
         Guid kursId,
         NpgsqlDataSource database,
@@ -38,7 +81,7 @@ static class TimeReportEndpoints
         CancellationToken cancellationToken)
     {
         // Kolumnen numeric(10, 2) rymmer åtta heltalssiffror och två decimaler.
-        if (rapport.Timmar <= 0 || rapport.Timmar > 99_999_999.99m || decimal.Round(rapport.Timmar, 2) != rapport.Timmar)
+        if (!ValidHours(rapport.Timmar))
         {
             return Results.BadRequest("Ange positiva timmar med högst åtta heltalssiffror och två decimaler.");
         }
@@ -69,12 +112,3 @@ static class TimeReportEndpoints
         }
     }
 }
-
-record NyTidrapport(Guid KonsultId, DateOnly? Veckostart, decimal Timmar);
-record Tidrapport(
-    Guid Id,
-    Guid KursId,
-    Guid KonsultId,
-    string KonsultNamn,
-    DateOnly Veckostart,
-    decimal Timmar);
