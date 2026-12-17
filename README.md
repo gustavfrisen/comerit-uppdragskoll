@@ -2,11 +2,9 @@
 
 Comerit AB behöver veta när timmarna i ett utbildningsuppdrag börjar ta slut. I Uppdragskoll kan konsulter rapportera tid per kurs, följa hur många timmar som återstår och ta fram månadens fakturaunderlag.
 
-[Kom igång](#kom-igång) · [Prova appen](#prova-appen) · [Teknik och kod](#teknik-och-kod) · [Tester](#tester) · [Planering](#planering)
-
 ## Kom igång
 
-Du behöver Docker med Compose och lediga portar 3000 och 8080. Kör startkommandot i mappen där [compose.yaml](compose.yaml) ligger.
+Du behöver Docker med Compose och lediga portar 3000 och 8080. Kör startkommandot i mappen där `compose.yaml` ligger.
 
 <details>
 <summary>Saknar du projektet? Klona det med Git</summary>
@@ -22,7 +20,7 @@ cd comerit-uppdragskoll
 docker compose up --build
 ```
 
-Öppna [Uppdragskoll](http://127.0.0.1:3000/) när tjänsterna har startat. Längst ned ska det stå **Databasen är ansluten**. Om databasen fortfarande startar, vänta en stund och välj **Kontrollera igen**. Du kan också [kontrollera anslutningen via API:t](http://127.0.0.1:8080/api/status).
+Öppna `http://127.0.0.1:3000/` i webbläsaren när tjänsterna har startat. Längst ned ska det stå **Databasen är ansluten**. Om databasen fortfarande startar, vänta en stund och välj **Kontrollera igen**. API:ts status visas på `http://127.0.0.1:8080/api/status`.
 
 Avsluta med **Ctrl+C**. Rapporterna finns kvar nästa gång du kör `docker compose up`.
 
@@ -74,7 +72,7 @@ comerit-uppdragskoll/
 <details>
 <summary>API och tidrapportering</summary>
 
-Vite skickar anrop till `/api` vidare till [backend](backend/Program.cs). Formuläret omvandlar timmar och minuter till decimaltimmar med två decimaler. Tomma rader och nollor hoppas över. API:t sparar veckans nya rader i en gemensam transaktion.
+Vite skickar anrop till `/api` vidare till backend. Formuläret omvandlar timmar och minuter till decimaltimmar med två decimaler. Tomma rader och nollor hoppas över. API:t sparar veckans nya rader i en gemensam transaktion.
 
 | Metod | Sökväg | Funktion |
 |---|---|---|
@@ -132,9 +130,9 @@ Timpriset är kursens avtalade belopp delat med antalet avtalade timmar. Varje k
 <details>
 <summary>Kravändringen den 7 december och migrering av äldre rapporter</summary>
 
-Kunden ville kunna följa timmar per kurs även för äldre rapporter. Jag kopplade därför fem rapporter till rätt kurs och [kontrollerade att alla 33,5 timmar fanns kvar](planering/03-utfall.md).
+Kunden ville kunna följa timmar per kurs även för äldre rapporter. Jag kopplade därför fem rapporter till rätt kurs och kontrollerade att alla 33,5 timmar fanns kvar.
 
-En ny databas kör [SQL-skripten](db/) automatiskt och börjar utan rapporter. Följande kommando gäller **bara en befintlig databas från steg 2**. Kontrollera först kopplingen mellan rapporter och kurser i [migreringsskriptet](db/003-kurser.sql). Kör sedan med databasen igång.
+En ny databas kör SQL-skripten automatiskt och börjar utan rapporter. Följande kommando gäller **bara en befintlig databas från steg 2**. Kontrollera först kopplingen mellan rapporter och kurser i `db/003-kurser.sql`. Kör sedan med databasen igång.
 
 ```sh
 docker compose exec -T db psql -U comerit -d comerit -f /docker-entrypoint-initdb.d/003-kurser.sql
@@ -152,7 +150,7 @@ Om en rapport saknar rätt kurs avbryts migreringen. Kontrollera kursen och komp
 
 ## Tester
 
-Kör kommandona från projektmappen. [Frontendtesterna](tests/frontend/) kontrollerar tidsberäkningar och ISO-veckor. De kräver bara Node.js, exempelvis version 24.
+Kör kommandona från projektmappen. Frontendtesterna kontrollerar tidsberäkningar och ISO-veckor. De kräver bara Node.js, exempelvis version 24.
 
 ```sh
 node --test tests/frontend/duration.test.mjs tests/frontend/weeks.test.mjs
@@ -161,7 +159,7 @@ node --test tests/frontend/duration.test.mjs tests/frontend/weeks.test.mjs
 <details>
 <summary>Databastester med Docker Compose</summary>
 
-Öppna en andra terminal medan databasen körs. [Saldotestet](tests/db/kursuppfoljning.sql) kontrollerar bland annat varningsgränsen, månadsskiften och fakturabelopp. Det ångrar alla ändringar med `ROLLBACK`.
+Öppna en andra terminal medan databasen körs. Saldotestet kontrollerar bland annat varningsgränsen, månadsskiften och fakturabelopp. Det ångrar alla ändringar med `ROLLBACK`.
 
 **PowerShell**
 
@@ -175,7 +173,7 @@ Get-Content -Raw -Encoding utf8 tests/db/kursuppfoljning.sql | docker compose ex
 docker compose exec -T db psql -U comerit -d comerit < tests/db/kursuppfoljning.sql
 ```
 
-[Migreringstestet](tests/db/migrering.sql) kontrollerar de fem äldre rapporterna och fakturasumman på 33 500 kr. Kör i Bash för att skapa en separat testdatabas och ta bort den efteråt.
+Migreringstestet kontrollerar de fem äldre rapporterna och fakturasumman på 33 500 kr. Kör i Bash för att skapa en separat testdatabas och ta bort den efteråt.
 
 ```bash
 (
@@ -191,4 +189,4 @@ docker compose exec -T db psql -U comerit -d comerit < tests/db/kursuppfoljning.
 
 ## Planering
 
-[Översikt och checklistor](planering/README.md) · [Ursprungsplan](planering/01-ursprungsplan.md) · [Omplanering](planering/02-omplanering.md) · [Resultat och slutkontroll](planering/03-utfall.md)
+I mappen `planering/` finns ursprungsplanen, omplaneringen, checklistorna och resultatet av slutkontrollen.
