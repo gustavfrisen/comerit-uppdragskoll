@@ -57,8 +57,7 @@ comerit-uppdragskoll/
 │   ├── components/      React-komponenter
 │   ├── hooks/           Gemensam logik för datahämtning
 │   └── utils/           Tid, veckor och formatering
-├── planering/
-│   └── checklistor/     Arbetsmoment för varje steg
+├── planering/           Ursprungsplan, omplanering och utfall
 ├── tests/
 │   ├── db/              SQL-tester
 │   └── frontend/        Enhetstester i Node.js
@@ -189,4 +188,4 @@ Migreringstestet kontrollerar de fem äldre rapporterna och fakturasumman på 33
 
 ## Planering
 
-I mappen `planering/` finns ursprungsplanen, omplaneringen, checklistorna och resultatet av slutkontrollen.
+I mappen `planering/` finns ursprungsplanen med tidsuppskattningar, omplaneringen och resultatet av slutkontrollen.
