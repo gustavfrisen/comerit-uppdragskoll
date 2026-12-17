@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import TimeReports from "./TimeReports.jsx";
-import { date, money, number } from "../utils/format.js";
+import { money, number } from "../utils/format.js";
+import { reportWeek } from "../utils/weeks.js";
 import useList from "../hooks/useList.js";
 
 function History({ course }) {
@@ -22,7 +23,7 @@ function History({ course }) {
         <thead>
           <tr>
             <th>Konsult</th>
-            <th>Veckans måndag</th>
+            <th>Vecka</th>
             <th>Timmar</th>
           </tr>
         </thead>
@@ -30,7 +31,7 @@ function History({ course }) {
           {data.map((row) => (
             <tr key={row.id}>
               <td>{row.konsultNamn}</td>
-              <td>{date(row.veckostart)}</td>
+              <td title={row.veckostart}>{reportWeek(row.veckostart)}</td>
               <td>{number(row.timmar)}</td>
             </tr>
           ))}
